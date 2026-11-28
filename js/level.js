@@ -30,7 +30,7 @@ const LOCK_POS = {
   top: 32,
   left: 352,
   width: 576,
-  height: 512,
+  height: 480,
   wall: 32,
 };
 
@@ -39,7 +39,7 @@ const LOCK_SIZE = {
   left: LOCK_POS.left + LOCK_POS.wall,
   top: LOCK_POS.top + LOCK_POS.wall,
   width: LOCK_POS.width - 2 * LOCK_POS.wall,
-  height: LOCK_POS.height - 2 * LOCK_POS.wall,
+  height: LOCK_POS.height - LOCK_POS.wall,
 };
 
 const cellW = LOCK_SIZE.width / LOCK_MAP_SIZE.width;
@@ -56,8 +56,8 @@ const HANDLE_Y_TO = 160;
 
 const toPixelPos = (corner) => {
   return {
-    x: LOCK_SIZE.left + cellW * (corner.x - 1),
-    y: LOCK_SIZE.top + cellH * (corner.y - 1),
+    x: LOCK_SIZE.left + cellW * (corner.x - 2),
+    y: LOCK_SIZE.top + cellH * (corner.y - 2),
   };
 };
 
@@ -471,15 +471,15 @@ class Level {
       },
     );
 
-    this.game.drawRect(
-      LOCK_POS.left,
-      LOCK_POS.top,
-      LOCK_POS.width,
-      LOCK_POS.height,
-      {
-        fill: wallColor,
-      },
-    );
+    // this.game.drawRect(
+    //   LOCK_POS.left,
+    //   LOCK_POS.top,
+    //   LOCK_POS.width,
+    //   LOCK_POS.height,
+    //   {
+    //     fill: wallColor,
+    //   },
+    // );
 
     this.game.drawRect(
       LOCK_SIZE.left,
@@ -528,7 +528,7 @@ class Level {
             cellW,
             cellH,
             {
-              fill: COLORS.SLATE,
+              fill: COLORS.BLACK,
             },
           );
         } else {
@@ -585,8 +585,8 @@ class Level {
 
   get mouseCorner() {
     return {
-      x: Math.round((this.game.mouse.x - LOCK_SIZE.left) / cellW) + 1,
-      y: Math.round((this.game.mouse.y - LOCK_SIZE.top) / cellH) + 1,
+      x: Math.round((this.game.mouse.x - LOCK_SIZE.left) / cellW) + 2,
+      y: Math.round((this.game.mouse.y - LOCK_SIZE.top) / cellH) + 2,
     };
   }
 
