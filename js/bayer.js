@@ -123,9 +123,9 @@ class BayerFog {
       (r, c, depth) => outsideLockQueue.push([r, c, depth + 1]),
     );
 
-    console.log(
-      alpha.map((r) => r.map((c) => (c < 0.5 ? " " : "#")).join("")).join("\n"),
-    );
+    // console.log(
+    //   alpha.map((r) => r.map((c) => (c < 0.5 ? " " : "#")).join("")).join("\n"),
+    // );
 
     this.alphaMap = alpha;
   }

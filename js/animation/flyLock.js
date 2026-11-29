@@ -9,7 +9,7 @@ class FlyLockAnimation extends GSAnimation {
     lock = lock.clone();
 
     let rotation = 0;
-    const omega = randomRange(-0.1, 0.1);
+    const omega = randomRange(-0.05, 0.05);
     // randoms
     const vel = new Position(randomRange(-2, 2), -6);
     const pos = new Position();
