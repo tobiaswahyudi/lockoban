@@ -97,6 +97,7 @@ class Level {
     this.isLevelEditorMode = false;
 
     this.states = [];
+    this.animations = new AnimationManager(game);
 
     this.states.push(new LevelState());
 
@@ -362,6 +363,7 @@ class Level {
         break;
       }
       case "KeyZ": {
+        this.animations.clear();
         this.popState();
         return true;
       }
@@ -787,7 +789,10 @@ class Level {
     }
 
     // At this point it's actually good
-    this.state.locks = this.state.locks.filter((l) => l != lockToOpen);
+    if (lockToOpen) {
+      this.state.locks = this.state.locks.filter((l) => l != lockToOpen);
+      this.animations.push(new FlyLockAnimation(lockToOpen));
+    }
 
     const dedupedPushables = [...new Set(affectedPushables)];
     dedupedPushables.forEach((p) => {
@@ -860,44 +865,6 @@ class Level {
     this.drawPickVicinity(displacement);
 
     this.drawPickEditOverlay();
-
-    if (!this.isLevelEditorMode) {
-      this.game.drawCircle(
-        ...positionToArray(toPixelPos(mouseOnCellCorner)),
-        4,
-        COLORS.RED,
-        true,
-      );
-    }
-
-    // LEVEL EDITOR
-    if (this.isLevelEditorMode) {
-      if (this.game.mouse.clicked) {
-        this.currentMouseDownEditing[
-          `${mouseOnCellCorner.y},${mouseOnCellCorner.x}`
-        ] = true;
-      }
-
-      this.game.drawText(
-        ["LEVEL", "EDITOR", "MODE"],
-        CLOSE_DRAW_BUTTON.left +
-          CLOSE_DRAW_BUTTON.width / 2 +
-          CLOSE_DRAW_BUTTON.offset,
-        CLOSE_DRAW_BUTTON.top + CLOSE_DRAW_BUTTON.height / 2,
-        {
-          color: COLORS.WHITE,
-          align: "center",
-          font: "600 36px Daruma",
-        },
-      );
-
-      // Draw mouse
-
-      const pixelPos = toPixelPos(mouseOnCellCorner);
-
-      this.game.drawRect(pixelPos.x, pixelPos.y, cellW, cellH, {
-        fill: "#fe5a8f88",
-      });
-    }
+    this.animations.tick();
   }
 }
