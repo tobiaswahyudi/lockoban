@@ -1,4 +1,9 @@
 class PLock {
+  /**
+   *
+   * @param {[[int,int],[int,int]]} keyholes
+   * @param {[int,int][]} cells
+   */
   constructor(keyholes, cells) {
     this.cells = cells;
     // Which cell is the pickable
@@ -41,7 +46,7 @@ class PLock {
     //   );
     // });
     game.drawPath(this.outlinePath, {
-      fill: COLORS.PINK
+      fill: COLORS.PINK,
     });
     game.drawImage(
       ASSETS.KEYHOLE,

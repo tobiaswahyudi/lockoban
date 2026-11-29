@@ -32,7 +32,7 @@ const LOCK_LAYOUT = `
 ##aaaaBbeEccc2222222a#............##
 ##aaaabbeEccc22222222#.....#......##
 ##aaaabbeecccc2222222#.....#......##
-##aaaaeeeeccccc222222#11111#......##
+##aaaaeeeeccccc222222#11111#########
 ##AAaaeeeeeeeeeeeeeeeeeeeee#########
 `;
 
