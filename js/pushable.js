@@ -12,17 +12,26 @@ class Pushable {
     const dirChecks = {};
     NEWS.forEach((dir) => {
       const vec = DirVec[dir];
-      const shiftedCells = cellPos.map(c => c.add(vec));
-      const absentCells = shiftedCells.filter(c => !checkCell(c));
+      const shiftedCells = cellPos.map((c) => c.add(vec));
+      const absentCells = shiftedCells.filter((c) => !checkCell(c));
 
       dirChecks[dir] = absentCells;
-    })
-    this.dirChecks = dirChecks;
+    });
+    this.relDirChecks = dirChecks;
   }
 
   get cells() {
     return this.relativeCells.map(([r, c]) =>
       new Position(c, r).add(this.displacement),
+    );
+  }
+
+  get dirChecks() {
+    return Object.fromEntries(
+      Object.entries(this.relDirChecks).map(([k, v]) => [
+        k,
+        v.map((p) => p.add(this.displacement)),
+      ]),
     );
   }
 
@@ -52,7 +61,7 @@ class Pushable {
   render(game) {
     this.cells.forEach((pt) => {
       game.drawRect(...positionToArray(toPixelPos(pt)), cellW, cellH, {
-        fill: COLORS.SCARLET,
+        fill: COLORS.RED,
       });
     });
   }
