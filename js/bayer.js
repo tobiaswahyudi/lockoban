@@ -141,7 +141,7 @@ class BayerFog {
       r.forEach((curVal, cidx) => {
         const newVal = alpha[ridx][cidx];
         if(newVal != curVal) {
-          this.animations.push(new LerpAnimation(this.alphaMap[ridx], cidx, curVal, newVal, 15));
+          this.animations.push(new LerpAnimation(this.alphaMap[ridx], cidx, curVal, newVal, 24));
         }
       }),
     );
