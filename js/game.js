@@ -236,7 +236,7 @@ class Game {
   drawText(text, x, y, options = {}) {
     const {
       color = "#fff",
-      font = "600 16px Edu-SA",
+      font = "600 16px Daruma",
       align = "left",
       baseline = "top",
       lineSpacing = Number(font.match(/(\d+)px/)[1] || 16),

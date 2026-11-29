@@ -549,7 +549,7 @@ class Level {
       PICK_HINT.top,
       {
         color: COLORS.RED,
-        font: "600 24px Edu-SA",
+        font: "600 24px Daruma",
         lineSpacing: 30,
         align: "center",
       },
@@ -596,7 +596,7 @@ class Level {
       TOOLS_HINT.top,
       {
         color: COLORS.RED,
-        font: "600 24px Edu-SA",
+        font: "600 24px Daruma",
         lineSpacing: 30,
       },
     );
@@ -887,7 +887,7 @@ class Level {
         {
           color: COLORS.WHITE,
           align: "center",
-          font: "600 36px Edu-SA",
+          font: "600 36px Daruma",
         },
       );
 
