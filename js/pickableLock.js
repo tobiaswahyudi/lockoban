@@ -11,6 +11,10 @@ class PLock {
     this.outlinePath = makeOutline(cells);
   }
 
+  clone() {
+    return new PLock(this.keyholes, this.cells);
+  }
+
   render(game) {
     this.cells.forEach(([ridx, cidx]) => {
       game.drawRect(

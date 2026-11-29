@@ -20,6 +20,12 @@ class Pushable {
     this.relDirChecks = dirChecks;
   }
 
+  clone() {
+    const c = new Pushable(this.relativeCells);
+    c.displacement = this.displacement.clone();
+    return c;
+  }
+
   get cells() {
     return this.relativeCells.map(([r, c]) =>
       new Position(c, r).add(this.displacement),

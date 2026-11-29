@@ -66,6 +66,27 @@ const lockLowerMiddle = new Position(
   Math.floor(LOCK_MAP_SIZE.height) + 3,
 );
 
+class LevelState {
+  constructor() {
+    this.pickPoints = [];
+    this.pickEndDir = Direction.UP;
+    this.currentPickPosition = lockLowerMiddle.clone();
+    this.locks = [];
+    this.pushables = [];
+  }
+
+  clone() {
+    const c = new LevelState();
+    c.pickPoints = this.pickPoints;
+    c.pickEndDir = this.pickEndDir;
+    c.currentPickPosition = this.currentPickPosition.clone();
+    c.locks = this.locks.map((x) => x.clone());
+    c.pushables = this.pushables.map((x) => x.clone());
+
+    return c;
+  }
+}
+
 class Level {
   constructor(game) {
     this.game = game;
@@ -75,13 +96,23 @@ class Level {
     this.currentMouseDownEditing = {};
     this.isLevelEditorMode = false;
 
-    this.pickPoints = [new Position(0, 0), new Position(0, HANDLE_Y_TO)];
-    this.pickEndDir = Direction.UP;
+    this.states = [];
+
+    this.states.push(new LevelState());
+
+    const parsedMap = parseMap();
+
+    this.map = parsedMap.walls;
+    this.mapGrid = parsedMap.mapGrid;
+
+    this.state.pickPoints = [new Position(0, 0), new Position(0, HANDLE_Y_TO)];
+    this.state.pickEndDir = Direction.UP;
+    this.state.currentPickPosition = lockLowerMiddle.clone();
+    this.state.locks = parsedMap.locks;
+    this.state.pushables = parsedMap.pushables;
 
     this.pickEditingPoints = [];
     this.lastPickEditPoint = undefined;
-
-    this.currentPickPosition = lockLowerMiddle.clone();
 
     this.lastMoveDir = Direction.UP;
 
@@ -112,15 +143,17 @@ class Level {
         height: CLOSE_DRAW_BUTTON.height,
         handler: () => {
           this.isEditingPick = false;
-          this.pickPoints = this.pickEditingPoints.map(
+          this.cloneState();
+
+          this.state.pickPoints = this.pickEditingPoints.map(
             (p) => new Position(p.x, p.y),
           );
 
-          const [p1, p2, ..._] = this.pickPoints;
+          const [p1, p2, ..._] = this.state.pickPoints;
           const endDisplacement = p1.add(p2.negate()).normalize();
-          this.pickEndDir =
+          this.state.pickEndDir =
             VecToDir[strPosition(endDisplacement.x, endDisplacement.y)];
-          console.log(`after edit ped = ${this.pickEndDir}`);
+          console.log(`after edit ped = ${this.state.pickEndDir}`);
 
           // Find the lock's highest point = lowest y
           // and find the lock's horizontal span
@@ -142,7 +175,7 @@ class Level {
           // and topMid is in the same space as lockpickEnd
           // and displacement controls lockpickEnd
 
-          this.currentPickPosition = lockLowerMiddle
+          this.state.currentPickPosition = lockLowerMiddle
             .add(this.pickEditingPoints[0])
             .add(topMid.negate());
         },
@@ -206,19 +239,18 @@ class Level {
       this.cancelDrawButton,
       this.connectHandleButton,
     ];
+  }
 
-    // this.map = new Array(LOCK_MAP_SIZE.height)
-    //   .fill(0)
-    //   .map((_) =>
-    //     new Array(LOCK_MAP_SIZE.width).fill(0).map((_) => Math.random() > 0.8),
-    //   );
+  get state() {
+    return this.states[this.states.length - 1];
+  }
 
-    const parsedMap = parseMap();
+  cloneState() {
+    this.states.push(this.state.clone());
+  }
 
-    this.map = parsedMap.walls;
-    this.locks = parsedMap.locks;
-    this.mapGrid = parsedMap.mapGrid;
-    this.pushables = parsedMap.pushables;
+  popState() {
+    if(this.states.length > 1) this.states.splice(this.states.length - 1, 1);
   }
 
   checkWalls(r, c) {
@@ -228,20 +260,20 @@ class Level {
   }
 
   checkLocks(r, c) {
-    return this.locks.some((l) => {
+    return this.state.locks.some((l) => {
       return l.cells.some(([cr, cc]) => cr == r && cc == c);
     });
   }
 
   findLockWithKeyhole(r, c) {
-    return this.locks.find((l) => {
+    return this.state.locks.find((l) => {
       const [khr, khc] = l.keyhole;
       return khr == r && khc == c;
     });
   }
 
   findPushable(r, c) {
-    return this.pushables.find((l) => {
+    return this.state.pushables.find((l) => {
       return l.cells.some((pt) => pt.y == r && pt.x == c);
     });
   }
@@ -329,13 +361,18 @@ class Level {
         intentMoveDir = Direction.RIGHT;
         break;
       }
+      case "KeyZ": {
+        this.popState();
+        return true;
+      }
       case "Space":
       case "KeyR":
-      case "KeyZ":
       case "Escape":
       default:
         return false;
     }
+
+    this.cloneState();
 
     const displacement = this.pickDisplacement;
     const good = this.canThePickMoveWithDir(intentMoveDir, displacement);
@@ -343,9 +380,11 @@ class Level {
     this.lastMoveDir = intentMoveDir;
 
     if (good) {
-      this.currentPickPosition = this.currentPickPosition.add(
+      this.state.currentPickPosition = this.state.currentPickPosition.add(
         DirVec[this.lastMoveDir],
       );
+    } else {
+      this.popState();
     }
     return true;
   }
@@ -504,7 +543,7 @@ class Level {
     );
 
     this.game.drawText(
-      ["WASD or Arrows to move lockpick"],
+      ["WASD or Arrows to move lockpick  |  Z to undo"],
       PICK_HINT.left,
       PICK_HINT.top,
       {
@@ -593,8 +632,8 @@ class Level {
   }
 
   get pickDisplacement() {
-    const pickEnd = this.pickPoints[0];
-    return pickEnd.negate().add(this.currentPickPosition);
+    const pickEnd = this.state.pickPoints[0];
+    return pickEnd.negate().add(this.state.currentPickPosition);
   }
 
   isometricCorner(bounded = false) {
@@ -620,10 +659,10 @@ class Level {
   }
 
   getPickVicinity(dir, displacement = new Position(0, 0)) {
-    const pc = this.pickPoints.length;
+    const pc = this.state.pickPoints.length;
 
     return (
-      this.pickPoints
+      this.state.pickPoints
         // line pairs
         .flatMap((p1, idx, arr) => {
           // Do for all except last segment
@@ -639,7 +678,7 @@ class Level {
   }
 
   checkPickUnlocks(dir, displacement = new Position(0, 0)) {
-    if (dir != this.pickEndDir) return;
+    if (dir != this.state.pickEndDir) return;
     const [pa, pb] = getPointDirectedVicinity(displacement, dir);
 
     // dir = pickEndDir and the two blocks are the keyholes of a lock.
@@ -650,7 +689,7 @@ class Level {
       );
     };
 
-    this.locks = this.locks.filter((l) => !checkPair(l.keyholes));
+    this.state.locks = this.state.locks.filter((l) => !checkPair(l.keyholes));
   }
 
   canThePickMoveWithDir(dir, displacement) {
@@ -658,7 +697,7 @@ class Level {
 
     // check lock open
     // [TOFIX] This is wrong; the lock has to be able to move before unlocking.
-    this.checkPickUnlocks(dir, this.currentPickPosition);
+    this.checkPickUnlocks(dir, this.state.currentPickPosition);
 
     /** check push
      *
@@ -712,7 +751,9 @@ class Level {
             .filter((v) => !!v);
 
           const dedupedPushables = [...new Set(adjacentPushables)];
-          const allPushablesGood = dedupedPushables.every(p => checkPushable(p))
+          const allPushablesGood = dedupedPushables.every((p) =>
+            checkPushable(p),
+          );
 
           if (!allPushablesGood) {
             return false;
@@ -778,7 +819,7 @@ class Level {
     const displacement = this.pickDisplacement;
 
     // this.game.drawCircle(
-    //   ...positionToArray(toPixelPos(this.currentPickPosition)),
+    //   ...positionToArray(toPixelPos(this.state.currentPickPosition)),
     //   4,
     //   "#00FF00",
     //   true,
@@ -786,15 +827,15 @@ class Level {
 
     // move pick position
     // if (!this.isEditingPick)
-    //   this.currentPickPosition = this.isometricCorner(true);
+    //   this.state.currentPickPosition = this.isometricCorner(true);
 
     this.drawToolButton();
     this.drawLockMap();
 
-    this.locks.forEach((l) => l.render(this.game));
-    this.pushables.forEach((l) => l.render(this.game));
+    this.state.locks.forEach((l) => l.render(this.game));
+    this.state.pushables.forEach((l) => l.render(this.game));
 
-    this.drawLockpickPath(this.pickPoints, displacement);
+    this.drawLockpickPath(this.state.pickPoints, displacement);
     this.drawPickVicinity(displacement);
 
     this.drawPickEditOverlay();
