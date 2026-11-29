@@ -7,34 +7,44 @@ const LOCK_LAYOUT = `
 ####################################
 ####################################
 ##................................##
-##............................#...##
-##.........###################....##
 ##................................##
-##.....#..........................##
-##.....#.....###########..........##
-##.....#................##........##
-##.....#.................#........##
-##.....#.................#........##
-##.....#...........#.....###########
-##.....#...........#..............##
-##.........###.....#..............##
-##......####.......#....#######...##
-##..####...........#...##.....##..##
-##..#..............#...........#..##
-##..#..............#...........#..##
-##..#..............#...........#..##
-##..#....#....###..#...........#..##
-##..#....######.########.......#..##
-##..#....#.........OLLL#####...#..##
-##..##...#OO.........L.....K...#..##
-##...#...#OO.......OLL.....L...#..##
-##...#...#...........K.....L...#..##
-##...#...#LLLLLLLLLLK#LLLLK#####..##
-##.......#...........#............##
-##.......#...........####.........##
-##.......#..............###.......##
-##.......#................#.......##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##................................##
+##aaaa............................##
+##aaaa............................##
+##aaaa.........bb.................##
+##aaaa.........bb.................##
+##aaaa.........bB.................##
+##aaaa.........bB.................##
+##AAaa............................##
 `;
+
+const isLowerLetter = (c) => /[a-z]/.test(c);
+const isUpperLetter = (c) => /[A-Z]/.test(c);
+const isNumber = (c) => /[0-9]/.test(c);
+
+const safeGet = (arr) => (r, c) => {
+  if (r < 0 || c < 0) return "~";
+  if (r >= arr.length || c >= arr[0].length) return "~";
+  return arr[r][c];
+};
 
 // For now the locks cannot touch. We can fix this later its fine
 // NOTE: toby, for next games dont do row major. I keep forgetting to flip r/c
@@ -53,10 +63,10 @@ const parseMap = () => {
 
   mapGrid.forEach((r, ridx) =>
     r.forEach((c, cidx) => {
-      if (c == "K") {
+      if (isUpperLetter(c)) {
         lockKeyholes.push([ridx, cidx]);
       }
-      if (c == "O") {
+      if (isNumber(c)) {
         pushableCells.push([ridx, cidx]);
       }
     }),
@@ -71,29 +81,37 @@ const parseMap = () => {
 
   // must do DFS
   const dfsSource = (cell, r, c) => {
-    if (r < 0 || c < 0) return;
-    if (r >= mapGrid.length || c >= mapGrid[0].length) return;
-    if (mapGrid[r][c] != cell) return;
-
+    if (safeGet(mapGrid)(r, c) != cell) return;
     if (mapVis[r][c]) return;
     mapVis[r][c] = true;
 
     curDfsCells.push([r, c]);
     NEWS.forEach((dir) => {
       const { x, y } = DirVec[dir];
-      dfsSource(cell, r + x, y + c);
+      dfsSource(cell, r + y, c + x);
     });
   };
 
   lockKeyholes.forEach((kh) => {
     curDfsCells = [];
     const [r, c] = kh;
-    mapGrid[r][c] = "L";
+    if (mapVis[r][c]) return;
 
-    dfsSource("L", r, c);
+    const lockLetter = mapGrid[r][c];
+    const lowLetter = lockLetter.toLocaleLowerCase();
+    // first find which direction is adjacent
 
-    // remove first cell
-    curDfsCells.splice(0, 1);
+    const lpDir = NEWS.map((d) => DirVec[d]).find(
+      (v) => safeGet(mapGrid)(r + v.y, c + v.x) == lockLetter,
+    );
+
+    const lr = r + lpDir.y;
+    const lc = c + lpDir.x;
+
+    mapGrid[r][c] = lowLetter;
+    mapGrid[lr][lc] = lowLetter;
+
+    dfsSource(lowLetter, r, c);
 
     // direction = keyhole minus first cell;
     const khVec = new Position(c, r);
@@ -102,13 +120,13 @@ const parseMap = () => {
 
     const pushDir = VecToDir[strPosition(firstCellVec.add(khVec.negate()))];
 
-    locks.push(new PLock(kh, pushDir, curDfsCells));
+    locks.push(new PLock([kh, [lr, lc]], curDfsCells));
   });
 
   pushableCells.forEach((oc) => {
     const [r, c] = oc;
     // absorbed in other stuff
-    if(mapVis[r][c]) return;
+    if (mapVis[r][c]) return;
 
     curDfsCells = [];
 
@@ -121,6 +139,6 @@ const parseMap = () => {
     mapGrid,
     walls,
     locks,
-    pushables
+    pushables,
   };
 };

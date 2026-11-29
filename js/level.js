@@ -76,6 +76,7 @@ class Level {
     this.isLevelEditorMode = false;
 
     this.pickPoints = [new Position(0, 0), new Position(0, HANDLE_Y_TO)];
+    this.pickEndDir = Direction.UP;
 
     this.pickEditingPoints = [];
     this.lastPickEditPoint = undefined;
@@ -114,6 +115,12 @@ class Level {
           this.pickPoints = this.pickEditingPoints.map(
             (p) => new Position(p.x, p.y),
           );
+
+          const [p1, p2, ..._] = this.pickPoints;
+          const endDisplacement = p1.add(p2.negate()).normalize();
+          this.pickEndDir =
+            VecToDir[strPosition(endDisplacement.x, endDisplacement.y)];
+          console.log(`after edit ped = ${this.pickEndDir}`);
 
           // Find the lock's highest point = lowest y
           // and find the lock's horizontal span
@@ -222,9 +229,6 @@ class Level {
 
   checkLocks(r, c) {
     return this.locks.some((l) => {
-      const [khr, khc] = l.keyhole;
-      if (khr == r && khc == c) return true;
-
       return l.cells.some(([cr, cc]) => cr == r && cc == c);
     });
   }
@@ -449,8 +453,6 @@ class Level {
   }
 
   drawLockWalls() {
-    const wallColor = this.isLevelEditorMode ? COLORS.SCARLET : COLORS.BLACK;
-
     this.game.drawRect(
       LOCK_POS.left + LOCK_BARS.left,
       0,
@@ -637,31 +639,25 @@ class Level {
   }
 
   checkPickUnlocks(dir, displacement = new Position(0, 0)) {
-    const [p1, p2, ..._] = this.pickPoints;
-    const endDisplacement = p1.add(p2.negate()).normalize();
-    const pickEndDir =
-      VecToDir[strPosition(endDisplacement.x, endDisplacement.y)];
+    if (dir != this.pickEndDir) return;
+    const [pa, pb] = getPointDirectedVicinity(displacement, dir);
 
-    if (dir != pickEndDir) return undefined;
-    const vicinity = getLineVicinity(parseLine(p1, p2), dir, displacement);
-    if (vicinity.type != "cap") return undefined;
-
-    const checkPair = (keyhole, wall) => {
-      if (!this.checkWalls(wall.y, wall.x)) return undefined;
-      return this.findLockWithKeyhole(keyhole.y, keyhole.x);
+    // dir = pickEndDir and the two blocks are the keyholes of a lock.
+    const checkPair = ([[ar, ac], [br, bc]]) => {
+      return (
+        (ac == pa.x && ar == pa.y && bc == pb.x && br == pb.y) ||
+        (ac == pb.x && ar == pb.y && bc == pa.x && br == pa.y)
+      );
     };
 
-    const [pa, pb] = vicinity.points;
-    // When the type is cap, we need one cell to be a keyhole and the other cell to be a wall.
-    return checkPair(pa, pb) ?? checkPair(pb, pa);
+    this.locks = this.locks.filter((l) => !checkPair(l.keyholes));
   }
 
   canThePickMoveWithDir(dir, displacement) {
     const vicinity = this.getPickVicinity(dir, displacement);
 
     // check lock open
-    const lockOpen = this.checkPickUnlocks(dir, displacement);
-    this.locks = this.locks.filter((l) => l != lockOpen);
+    this.checkPickUnlocks(dir, this.currentPickPosition);
 
     /** check push
      *
@@ -704,8 +700,6 @@ class Level {
             .filter((v) => !!v);
 
           const dedupedPushables = [...new Set(adjacentPushables)];
-
-          console.log(dedupedPushables)
 
           return !adjacentPushables.length;
         }
@@ -754,6 +748,13 @@ class Level {
 
     // Lockpick
     const displacement = this.pickDisplacement;
+
+    this.game.drawCircle(
+      ...positionToArray(toPixelPos(this.currentPickPosition)),
+      4,
+      "#00FF00",
+      true,
+    );
 
     // move pick position
     // if (!this.isEditingPick)

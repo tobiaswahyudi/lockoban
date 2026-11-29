@@ -22,6 +22,24 @@ const makePointOnLine = (axis, c, v) => {
   return new Position(v, c);
 };
 
+const getPointDirectedVicinity = (pt, dir) => {
+  // U = (-1, -1) and ( 0, -1)
+  // D = (-1,  0) and ( 0,  0)
+  // L = (-1, -1) and (-1,  0)
+  // R = ( 0, -1) and ( 0,  0)
+  const upLeft = pt.add(new Position(-1, -1))
+  const upRight = pt.add(new Position(0, -1))
+  const downLeft = pt.add(new Position(-1, 0))
+  const downRight = pt.add(new Position(0, 0))
+
+  switch(dir) {
+    case Direction.UP: return [upLeft, upRight];
+    case Direction.DOWN: return [downLeft, downRight];
+    case Direction.LEFT: return [upLeft, downLeft];
+    case Direction.RIGHT: return [upRight, downRight];
+  }
+}
+
 const getLineVicinityCap = (isOnLowSide, line, displacement) => {
   const loc = isOnLowSide ? line.lo - 1 : line.hi;
   return [

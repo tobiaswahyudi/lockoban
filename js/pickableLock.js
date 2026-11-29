@@ -1,10 +1,12 @@
 class PLock {
-  constructor(keyhole, keyholeDir, cells) {
+  constructor(keyholes, cells) {
     this.cells = cells;
     // Which cell is the pickable
-    this.keyhole = keyhole;
-    // The keyhole needs to be moved this direction to dismantle
-    this.keyholeDir = keyholeDir;
+    this.keyholes = keyholes;
+
+    const [[y1, x1], [y2, x2]] = keyholes;
+
+    this.renderLockPos = new Position(x1 + x2, y1 + y2).scale(0.5);
   }
 
   render(game) {
@@ -18,18 +20,9 @@ class PLock {
         },
       );
     });
-    const [ridx, cidx] = this.keyhole;
-    game.drawRect(
-      ...positionToArray(toPixelPos(new Position(cidx, ridx))),
-      cellW,
-      cellH,
-      {
-        fill: COLORS.PINK,
-      },
-    );
     game.drawImage(
       ASSETS.KEYHOLE,
-      ...positionToArray(toPixelPos(new Position(cidx, ridx))),
+      ...positionToArray(toPixelPos(this.renderLockPos)),
       cellW,
       cellH,
     );
