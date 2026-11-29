@@ -749,12 +749,12 @@ class Level {
     // Lockpick
     const displacement = this.pickDisplacement;
 
-    this.game.drawCircle(
-      ...positionToArray(toPixelPos(this.currentPickPosition)),
-      4,
-      "#00FF00",
-      true,
-    );
+    // this.game.drawCircle(
+    //   ...positionToArray(toPixelPos(this.currentPickPosition)),
+    //   4,
+    //   "#00FF00",
+    //   true,
+    // );
 
     // move pick position
     // if (!this.isEditingPick)
