@@ -32,8 +32,8 @@ const LOCK_LAYOUT = `
 ##aaaaCceEb...........#11111......##
 ##aaaacceEb...........#.....#.....##
 ##aaaacceeb...........#.....#.....##
-##aaaacceeb...........#.....#.....##
-##AAaaeeeeeeeeeeeeeeee#.....########
+##aaaacceeeeeeeeeeeeeeeeeeee#.....##
+##AAaaeeeeeeeeeeeeeeeeeeeeee########
 `;
 
 const isLowerLetter = (c) => /[a-z]/.test(c);
