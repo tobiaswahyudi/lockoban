@@ -7,6 +7,8 @@ class PLock {
     const [[y1, x1], [y2, x2]] = keyholes;
 
     this.renderLockPos = new Position(x1 + x2, y1 + y2).scale(0.5);
+
+    this.outlinePath = makeOutline(cells);
   }
 
   render(game) {
@@ -26,5 +28,15 @@ class PLock {
       cellW,
       cellH,
     );
+
+    game.ctx.save();
+    game.ctx.clip(this.outlinePath);
+    game.drawPath(this.outlinePath, {
+      fill: undefined,
+      stroke: COLORS.SCARLET,
+      strokeWidth: 4
+    })
+
+    game.ctx.restore();
   }
 }
