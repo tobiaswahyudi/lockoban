@@ -671,16 +671,15 @@ class Level {
 
           return [[p1, p2]];
         })
-        .map(([p1, p2]) => {
-          return getLineVicinity(parseLine(p1, p2), dir, displacement);
+        .map(([p1, p2], idx) => {
+          const vic = getLineVicinity(parseLine(p1, p2), dir, displacement);
+          if (idx == 0) vic.end = true;
+          return vic;
         })
     );
   }
 
-  checkPickUnlocks(dir, displacement = new Position(0, 0)) {
-    if (dir != this.state.pickEndDir) return;
-    const [pa, pb] = getPointDirectedVicinity(displacement, dir);
-
+  findLockFromKeyholePair([pa, pb]) {
     // dir = pickEndDir and the two blocks are the keyholes of a lock.
     const checkPair = ([[ar, ac], [br, bc]]) => {
       return (
@@ -689,15 +688,11 @@ class Level {
       );
     };
 
-    this.state.locks = this.state.locks.filter((l) => !checkPair(l.keyholes));
+    return this.state.locks.find((l) => checkPair(l.keyholes));
   }
 
   canThePickMoveWithDir(dir, displacement) {
     const vicinity = this.getPickVicinity(dir, displacement);
-
-    // check lock open
-    // [TOFIX] This is wrong; the lock has to be able to move before unlocking.
-    this.checkPickUnlocks(dir, this.state.currentPickPosition);
 
     /** check push
      *
@@ -711,6 +706,8 @@ class Level {
     const affectedPushables = [];
     let pushablesToCheck = [];
     const checkedPushables = {};
+
+    let lockToOpen = undefined;
 
     const checkPushableCanMove = (pap) => {
       if (checkedPushables[pap]) return true;
@@ -739,6 +736,13 @@ class Level {
         if (vic.type == "cap") {
           // obstacle and wall = no push
           const [pa, pb] = vic.points;
+          // If it's the pick end AND the two cells are keyhole, assume yes. but other segments can still fail it
+          const openingLock = this.findLockFromKeyholePair(vic.points);
+          if (openingLock) {
+            lockToOpen = openingLock;
+            return true;
+          }
+
           const pap = this.findPushable(pa.y, pa.x);
           const pbp = this.findPushable(pb.y, pb.x);
           const isBothPointsSamePushable = !!pap && pap == pbp;
@@ -774,12 +778,15 @@ class Level {
 
     if (!allGood) return false;
 
-    pushablesToCheck.push(...affectedPushables)
+    pushablesToCheck.push(...affectedPushables);
 
     while (pushablesToCheck.length) {
       const [curPushable] = pushablesToCheck.splice(0, 1);
       if (!checkPushableCanMove(curPushable)) return false;
     }
+
+    // At this point it's actually good
+    this.state.locks = this.state.locks.filter((l) => l != lockToOpen);
 
     const dedupedPushables = [...new Set(affectedPushables)];
     dedupedPushables.forEach((p) => {
