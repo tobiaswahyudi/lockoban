@@ -47,9 +47,13 @@ const makeOutline = (cells) => {
   let curPos = new Position(minX, minY);
   path.moveTo(...positionToArray(toPixelPos(curPos)));
 
+  const startTime = new Date().getTime();
+
   while (true) {
     curPos = lineDirection[curPos.toString()];
     if (curPos.x == minX && curPos.y == minY) break;
+
+    if(new Date().getTime() - startTime > 50) break;
     path.lineTo(...positionToArray(toPixelPos(curPos)));
   }
 
