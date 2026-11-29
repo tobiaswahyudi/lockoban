@@ -866,5 +866,9 @@ class Level {
 
     this.drawPickEditOverlay();
     this.animations.tick();
+
+    const transparency = 0.5 + 0.5 * Math.sin(new Date().getTime() / 250);
+
+    this.game.drawBayer(20, 20, cellW, cellH, transparency);
   }
 }

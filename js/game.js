@@ -272,6 +272,26 @@ class Game {
     if (strokeWidth) this.ctx.strokeRect(x, y, width, height);
   }
 
+  drawBayer(x, y, width, height, transparency) {
+    const numSteps = 16;
+    const alphaLevel = Math.round(transparency * numSteps);
+    const bayerSize = 8;
+
+    const img = this.loadedImages.get(ASSETS.UI.BAYER);
+
+    this.ctx.drawImage(
+      img,
+      alphaLevel * 8,
+      0,
+      bayerSize,
+      bayerSize,
+      x,
+      y,
+      width,
+      height,
+    );
+  }
+
   drawPath(path, params = {}) {
     const { fill, stroke, strokeWidth, filled } = this.getDrawParams(params);
 

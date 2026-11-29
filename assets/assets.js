@@ -1,6 +1,4 @@
-const FONTS = [
-  ["Daruma", ["400"]]
-];
+const FONTS = [["Daruma", ["400"]]];
 
 const ASSETS = {
   UI: {
@@ -14,6 +12,7 @@ const ASSETS = {
       DISABLED: "assets/ui/button-lp-disabled.png",
     },
     FILTER: "assets/ui/filter.png",
+    BAYER: "assets/ui/bayer.png",
   },
   KEYHOLE: "assets/ui/keyhole.png",
 };
