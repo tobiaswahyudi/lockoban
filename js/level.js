@@ -867,10 +867,11 @@ class Level {
 
     this.drawLockpickPath(this.state.pickPoints, displacement);
     this.drawPickVicinity(displacement);
+    
+    this.bayerFog.render(this.game)
 
     this.drawPickEditOverlay();
     this.animations.tick();
 
-    this.bayerFog.render(this.game)
   }
 }
