@@ -4,12 +4,13 @@ class BayerFog {
    * @param {boolean[][]} walls
    * @param {PLock[]} locks
    */
-  constructor(walls, locks) {
+  constructor(game, walls, locks) {
     this.walls = walls;
 
     this.alphaMap = [];
 
-    this.makeFreshMap(locks);
+    this.animations = new AnimationManager(game);
+    this.recomputeAlphaMap(locks);
   }
 
   makeFreshMap(locks) {
@@ -127,10 +128,27 @@ class BayerFog {
     //   alpha.map((r) => r.map((c) => (c < 0.5 ? " " : "#")).join("")).join("\n"),
     // );
 
-    this.alphaMap = alpha;
+    return alpha;
+  }
+
+  recomputeAlphaMap(locks, shouldAnimate) {
+    const alpha = this.makeFreshMap(locks);
+    if (!shouldAnimate) {
+      this.alphaMap = alpha;
+      return;
+    }
+    this.alphaMap.forEach((r, ridx) =>
+      r.forEach((curVal, cidx) => {
+        const newVal = alpha[ridx][cidx];
+        if(newVal != curVal) {
+          this.animations.push(new LerpAnimation(this.alphaMap[ridx], cidx, curVal, newVal, 15));
+        }
+      }),
+    );
   }
 
   render(game) {
+    this.animations.tick();
     // shift by 2
     this.alphaMap.forEach((r, ridx) =>
       r.forEach((c, cidx) => {

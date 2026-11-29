@@ -112,7 +112,7 @@ class Level {
     this.state.locks = parsedMap.locks;
     this.state.pushables = parsedMap.pushables;
 
-    this.bayerFog = new BayerFog(this.map, this.state.locks);
+    this.bayerFog = new BayerFog(game, this.map, this.state.locks);
 
     this.pickEditingPoints = [];
     this.lastPickEditPoint = undefined;
@@ -367,7 +367,7 @@ class Level {
       case "KeyZ": {
         this.animations.clear();
         this.popState();
-        this.bayerFog.makeFreshMap(this.state.locks)
+        this.bayerFog.recomputeAlphaMap(this.state.locks);
         return true;
       }
       case "Space":
@@ -794,7 +794,7 @@ class Level {
     // At this point it's actually good
     if (lockToOpen) {
       this.state.locks = this.state.locks.filter((l) => l != lockToOpen);
-      this.bayerFog.makeFreshMap(this.state.locks)
+      this.bayerFog.recomputeAlphaMap(this.state.locks, true);
       this.animations.push(new FlyLockAnimation(lockToOpen));
     }
 
@@ -868,10 +868,9 @@ class Level {
     this.drawLockpickPath(this.state.pickPoints, displacement);
     this.drawPickVicinity(displacement);
 
-    this.bayerFog.render(this.game)
+    this.bayerFog.render(this.game);
 
     this.drawPickEditOverlay();
     this.animations.tick();
-
   }
 }
