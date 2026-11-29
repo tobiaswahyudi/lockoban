@@ -8,6 +8,14 @@ Remaining plan as of Nov 24 8pm
 - [x] Gates; pick can open gates
 - [x] pushable blocks
 
+as of Nov 28 11pm
+- [] state/undo
+- [] strong sokoban
+- [] win screen
+- [] lock falls out when opened
+- [] fog of war
+- [] textures for pushables
+
 Bugs
 - [] fix thing where you can draw then connect handle then draw again to make a floating pick
 - [] fix thing where pick can unlock ASSUMING lock is already good (kurang panjang 1 tapi ttp bisa buka)
