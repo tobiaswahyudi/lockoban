@@ -429,6 +429,7 @@ class Level {
     // add new at current isometric position.
     if (this.isEditingPick) {
       if (!this.lastPickEditPoint) {
+        this.finishDrawButton.disabled = true;
         this.lastPickEditPoint = this.mouseCorner;
         this.pickEditingPoints = [];
         this.pickEditingPoints.push(this.lastPickEditPoint);
