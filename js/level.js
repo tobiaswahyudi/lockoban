@@ -250,7 +250,7 @@ class Level {
   }
 
   popState() {
-    if(this.states.length > 1) this.states.splice(this.states.length - 1, 1);
+    if (this.states.length > 1) this.states.splice(this.states.length - 1, 1);
   }
 
   checkWalls(r, c) {
@@ -709,12 +709,28 @@ class Level {
      */
 
     const affectedPushables = [];
+    let pushablesToCheck = [];
+    const checkedPushables = {};
 
-    const checkPushable = (pap) => {
-      const anyCellBlocked = pap.dirChecks[dir].some(
+    const checkPushableCanMove = (pap) => {
+      if (checkedPushables[pap]) return true;
+      checkedPushables[pap] = true;
+
+      const dirChecks = pap.dirChecks[dir];
+      const anyCellBlocked = dirChecks.some(
         (p) => this.checkWalls(p.y, p.x) || this.checkLocks(p.y, p.x),
       );
       if (anyCellBlocked) return false;
+
+      const chainedPushables = dirChecks
+        .map((p) => this.findPushable(p.y, p.x))
+        .filter((x) => !!x);
+
+      console.log(chainedPushables);
+
+      affectedPushables.push(...chainedPushables);
+      pushablesToCheck.push(...chainedPushables);
+
       return true;
     };
 
@@ -728,9 +744,7 @@ class Level {
           const isBothPointsSamePushable = !!pap && pap == pbp;
 
           if (isBothPointsSamePushable) {
-            // tryPush obstacle
-            // any cell in dircheck blocked = cant push = cant move
-            if (!checkPushable(pap)) return false;
+            // check later
             affectedPushables.push(pap);
           }
 
@@ -751,14 +765,6 @@ class Level {
             .filter((v) => !!v);
 
           const dedupedPushables = [...new Set(adjacentPushables)];
-          const allPushablesGood = dedupedPushables.every((p) =>
-            checkPushable(p),
-          );
-
-          if (!allPushablesGood) {
-            return false;
-          }
-
           affectedPushables.push(...dedupedPushables);
 
           return true;
@@ -767,6 +773,13 @@ class Level {
       .every((vgood) => vgood);
 
     if (!allGood) return false;
+
+    pushablesToCheck.push(...affectedPushables)
+
+    while (pushablesToCheck.length) {
+      const [curPushable] = pushablesToCheck.splice(0, 1);
+      if (!checkPushableCanMove(curPushable)) return false;
+    }
 
     const dedupedPushables = [...new Set(affectedPushables)];
     dedupedPushables.forEach((p) => {
