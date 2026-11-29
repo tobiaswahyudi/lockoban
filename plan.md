@@ -10,7 +10,7 @@ Remaining plan as of Nov 24 8pm
 
 as of Nov 28 11pm
 - [x] state/undo
-- [] strong sokoban
+- [x] strong sokoban
 - [] win screen
 - [] lock falls out when opened
 - [] fog of war
