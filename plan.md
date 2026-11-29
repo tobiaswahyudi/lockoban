@@ -9,7 +9,7 @@ Remaining plan as of Nov 24 8pm
 - [x] pushable blocks
 
 as of Nov 28 11pm
-- [] state/undo
+- [x] state/undo
 - [] strong sokoban
 - [] win screen
 - [] lock falls out when opened
