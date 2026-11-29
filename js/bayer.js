@@ -100,7 +100,7 @@ class BayerFog {
       outsideWallQueue,
       (r, c, depth) => {
         if (depth > 1) return false;
-        alpha[r][c] = Math.min(alpha[r][c], 0.5);
+        alpha[r][c] = Math.min(alpha[r][c], 0);
         return true;
       },
       (r, c, depth) => outsideWallQueue.push([r, c, depth + 1]),
