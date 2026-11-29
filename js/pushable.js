@@ -18,6 +18,8 @@ class Pushable {
       dirChecks[dir] = absentCells;
     });
     this.relDirChecks = dirChecks;
+
+    this.outlinePath = makeOutline(cells);
   }
 
   clone() {
@@ -70,5 +72,16 @@ class Pushable {
         fill: COLORS.RED,
       });
     });
+
+    game.ctx.save();
+    game.ctx.translate(...positionToArray(this.displacement.clone().scale(cellW, cellH)));
+    game.ctx.clip(this.outlinePath);
+    game.drawPath(this.outlinePath, {
+      fill: undefined,
+      stroke: COLORS.SCARLET,
+      strokeWidth: 4,
+    });
+
+    game.ctx.restore();
   }
 }

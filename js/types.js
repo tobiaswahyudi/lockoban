@@ -77,9 +77,9 @@ class Position {
     return this;
   }
 
-  scale(factor) {
+  scale(factor, factorY = factor) {
     this.x *= factor;
-    this.y *= factor;
+    this.y *= factorY;
     return this;
   }
 }
