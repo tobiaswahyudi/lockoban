@@ -13,7 +13,7 @@ as of Nov 28 11pm
 - [x] strong sokoban
 - [] win screen
 - [x] lock falls out when opened
-- [] fog of war
+- [x] fog of war
 - [] textures for pushables
 
 Bugs
