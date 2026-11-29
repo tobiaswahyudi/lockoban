@@ -657,6 +657,7 @@ class Level {
     const vicinity = this.getPickVicinity(dir, displacement);
 
     // check lock open
+    // [TOFIX] This is wrong; the lock has to be able to move before unlocking.
     this.checkPickUnlocks(dir, this.currentPickPosition);
 
     /** check push
@@ -668,7 +669,17 @@ class Level {
      * i guess this means gotta check in the cases
      */
 
-    return vicinity
+    const affectedPushables = [];
+
+    const checkPushable = (pap) => {
+      const anyCellBlocked = pap.dirChecks[dir].some(
+        (p) => this.checkWalls(p.y, p.x) || this.checkLocks(p.y, p.x),
+      );
+      if (anyCellBlocked) return false;
+      return true;
+    };
+
+    const allGood = vicinity
       .map((vic) => {
         if (vic.type == "cap") {
           // obstacle and wall = no push
@@ -679,8 +690,9 @@ class Level {
 
           if (isBothPointsSamePushable) {
             // tryPush obstacle
-            // return false for now
-            return false;
+            // any cell in dircheck blocked = cant push = cant move
+            if (!checkPushable(pap)) return false;
+            affectedPushables.push(pap);
           }
 
           // blocked if both cells are blocked.
@@ -700,11 +712,27 @@ class Level {
             .filter((v) => !!v);
 
           const dedupedPushables = [...new Set(adjacentPushables)];
+          const allPushablesGood = dedupedPushables.every(p => checkPushable(p))
 
-          return !adjacentPushables.length;
+          if (!allPushablesGood) {
+            return false;
+          }
+
+          affectedPushables.push(...dedupedPushables);
+
+          return true;
         }
       })
       .every((vgood) => vgood);
+
+    if (!allGood) return false;
+
+    const dedupedPushables = [...new Set(affectedPushables)];
+    dedupedPushables.forEach((p) => {
+      p.displacement = p.displacement.add(DirVec[dir]);
+    });
+
+    return true;
   }
 
   // HELPER for collision checking

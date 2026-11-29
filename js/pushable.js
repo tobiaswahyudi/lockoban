@@ -4,30 +4,20 @@ class Pushable {
     // Which cell is the pickable
     this.displacement = new Position(0, 0);
 
-    // for each row & column, find the min and max bounds
-    const rowBounds = {};
-    const colBounds = {};
+    const cellMap = {};
+    const cellPos = cells.map(([r, c]) => new Position(c, r));
+    cellPos.forEach((p) => (cellMap[p.toString()] = true));
+    const checkCell = (p) => cellMap[p.toString()];
 
-    const getRow = (r) => {
-      if (!rowBounds[r]) rowBounds[r] = { lo: 1000, hi: -1 };
-      return rowBounds[r];
-    };
+    const dirChecks = {};
+    NEWS.forEach((dir) => {
+      const vec = DirVec[dir];
+      const shiftedCells = cellPos.map(c => c.add(vec));
+      const absentCells = shiftedCells.filter(c => !checkCell(c));
 
-    const getCol = (c) => {
-      if (!colBounds[c]) colBounds[c] = { lo: 1000, hi: -1 };
-      return colBounds[c];
-    };
-
-    this.relativeCells.forEach(([r, c]) => {
-      getCol(c).lo = Math.min(getCol(c).lo, r);
-      getCol(c).hi = Math.max(getCol(c).hi, r);
-      getRow(r).lo = Math.min(getRow(r).lo, c);
-      getRow(r).hi = Math.max(getRow(r).hi, c);
-    });
-
-    // by now each bound should be set properly
-    this.rowBounds = rowBounds;
-    this.colBounds = colBounds;
+      dirChecks[dir] = absentCells;
+    })
+    this.dirChecks = dirChecks;
   }
 
   get cells() {
@@ -61,14 +51,9 @@ class Pushable {
 
   render(game) {
     this.cells.forEach((pt) => {
-      game.drawRect(
-        ...positionToArray(toPixelPos(pt)),
-        cellW,
-        cellH,
-        {
-          fill: COLORS.SCARLET,
-        },
-      );
+      game.drawRect(...positionToArray(toPixelPos(pt)), cellW, cellH, {
+        fill: COLORS.SCARLET,
+      });
     });
   }
 }
