@@ -262,7 +262,7 @@ class Level {
       }
     });
     this.game.drawPath(pickPath, {
-      stroke: COLORS.RED,
+      stroke: COLORS.SLATE,
       strokeWidth: 3,
       fill: undefined,
     });
