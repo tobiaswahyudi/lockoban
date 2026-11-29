@@ -12,7 +12,7 @@ as of Nov 28 11pm
 - [x] state/undo
 - [x] strong sokoban
 - [] win screen
-- [] lock falls out when opened
+- [x] lock falls out when opened
 - [] fog of war
 - [] textures for pushables
 
