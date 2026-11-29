@@ -6,7 +6,8 @@ Remaining plan as of Nov 24 8pm
 - [x] Move lockpick with mouse
 - [x] Have lockpick collide with blocks
 - [x] Gates; pick can open gates
-- [] pushable blocks
+- [x] pushable blocks
 
 Bugs
 - [] fix thing where you can draw then connect handle then draw again to make a floating pick
+- [] fix thing where pick can unlock ASSUMING lock is already good (kurang panjang 1 tapi ttp bisa buka)
