@@ -83,10 +83,10 @@ class Game {
     });
 
     // Prevent context menu
-    this.canvas.addEventListener("contextmenu", (e) => {
-      this.level.startLevelEditorMode();
-      e.preventDefault();
-    });
+    // this.canvas.addEventListener("contextmenu", (e) => {
+    //   this.level.startLevelEditorMode();
+    //   e.preventDefault();
+    // });
   }
 
   start() {

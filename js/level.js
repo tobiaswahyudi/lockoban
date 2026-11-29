@@ -94,7 +94,7 @@ class Level {
     this.isEditingPick = false;
 
     this.currentMouseDownEditing = {};
-    this.isLevelEditorMode = false;
+    // this.isLevelEditorMode = false;
 
     this.states = [];
     this.animations = new AnimationManager(game);
@@ -312,18 +312,18 @@ class Level {
     this.lastPickEditPoint = undefined;
   }
 
-  startLevelEditorMode() {
-    this.isLevelEditorMode = !this.isLevelEditorMode;
-    if (this.isLevelEditorMode) {
-      // this.map.forEach((row) => row.forEach((_, idx) => (row[idx] = false)));
-    } else {
-      console.log(
-        this.map
-          .map((row) => row.map((c) => (c ? "#" : ".")).join(""))
-          .join("\n"),
-      );
-    }
-  }
+  // startLevelEditorMode() {
+  //   this.isLevelEditorMode = !this.isLevelEditorMode;
+  //   if (this.isLevelEditorMode) {
+  //     // this.map.forEach((row) => row.forEach((_, idx) => (row[idx] = false)));
+  //   } else {
+  //     console.log(
+  //       this.map
+  //         .map((row) => row.map((c) => (c ? "#" : ".")).join(""))
+  //         .join("\n"),
+  //     );
+  //   }
+  // }
 
   finishCurrentPickEditing() {
     if (this.pickEditingPoints.length == 0) return;
@@ -729,7 +729,7 @@ class Level {
         .map((p) => this.findPushable(p.y, p.x))
         .filter((x) => !!x);
 
-      console.log(chainedPushables);
+      // console.log(chainedPushables);
 
       affectedPushables.push(...chainedPushables);
       pushablesToCheck.push(...chainedPushables);
@@ -867,7 +867,7 @@ class Level {
 
     this.drawLockpickPath(this.state.pickPoints, displacement);
     this.drawPickVicinity(displacement);
-    
+
     this.bayerFog.render(this.game)
 
     this.drawPickEditOverlay();
