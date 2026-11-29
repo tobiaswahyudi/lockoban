@@ -27,7 +27,7 @@ class CanvasButton {
     this.params.textParams = {
       color: COLORS.WHITE,
       align: "center",
-      font: "600 18px Daruma",
+      font: "600 22px Daruma",
       ...this.params.textParams,
     };
 

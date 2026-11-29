@@ -189,7 +189,7 @@ class Level {
         text: ["Done, use", "new lockpick"],
         textOffset: {
           x: 0,
-          y: -12,
+          y: -24,
         },
       },
     );
@@ -211,7 +211,7 @@ class Level {
         text: ["Cancel, use", "old lockpick"],
         textOffset: {
           x: 0,
-          y: -12,
+          y: -24,
         },
       },
     );
@@ -231,7 +231,7 @@ class Level {
         text: ["Connect to", "Handle"],
         textOffset: {
           x: 0,
-          y: -12,
+          y: -24,
         },
       },
     );
@@ -554,7 +554,7 @@ class Level {
       PICK_HINT.top,
       {
         color: COLORS.RED,
-        font: "600 24px Daruma",
+        font: "600 30px Daruma",
         lineSpacing: 30,
         align: "center",
       },
@@ -601,7 +601,7 @@ class Level {
       TOOLS_HINT.top,
       {
         color: COLORS.RED,
-        font: "600 24px Daruma",
+        font: "600 32px Daruma",
         lineSpacing: 30,
       },
     );
