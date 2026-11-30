@@ -619,6 +619,13 @@ class Level {
     this.cancelDrawButton.render();
     this.connectHandleButton.render();
 
+    this.game.drawCircle(
+      ...positionToArray(toPixelPos(this.mouseCorner)),
+      4,
+      COLORS.RED,
+      true,
+    );
+
     // Draw line
     this.drawLockpickPath(this.pickEditingPoints);
 
@@ -872,13 +879,6 @@ class Level {
 
     // Lockpick
     const displacement = this.pickDisplacement;
-
-    // this.game.drawCircle(
-    //   ...positionToArray(toPixelPos(this.state.currentPickPosition)),
-    //   4,
-    //   "#00FF00",
-    //   true,
-    // );
 
     // move pick position
     // if (!this.isEditingPick)
