@@ -116,13 +116,13 @@ class BayerFog {
     doBfs(
       outsideLockQueue,
       (r, c, depth) => {
-        if (depth == 3) {
-          alpha[r][c] = Math.min(alpha[r][c], 0.8);
-          return false;
-        }
+        // if (depth == 3) {
+        //   alpha[r][c] = Math.min(alpha[r][c], 0.8);
+        //   return false;
+        // }
         if (depth == 2) {
-          alpha[r][c] = Math.min(alpha[r][c], 0.5);
-          return true;
+          alpha[r][c] = Math.min(alpha[r][c], 0.7);
+          return false;
         }
         alpha[r][c] = 0;
         return true;
