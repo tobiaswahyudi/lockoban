@@ -344,6 +344,8 @@ class Level {
   }
 
   handleInput(keyCode) {
+    if (this.isEditingPick) return false;
+
     let intentMoveDir;
     switch (keyCode) {
       case "ArrowUp":
@@ -814,7 +816,7 @@ class Level {
       this.state.pushables = this.state.pushables.filter((l) => l != p);
     });
 
-    this.push
+    this.push;
 
     return true;
   }
