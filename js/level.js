@@ -473,7 +473,7 @@ class Level {
     this.currentMouseDown = this.mouseCorner;
 
     if (anyButtonClicked) return;
-
+    if (this.mouseOutsideLockBounds) return;
     this.addNewPickPoint();
   }
 
@@ -619,25 +619,46 @@ class Level {
     this.cancelDrawButton.render();
     this.connectHandleButton.render();
 
-    this.game.drawCircle(
-      ...positionToArray(toPixelPos(this.mouseCorner)),
-      4,
-      COLORS.RED,
-      true,
-    );
-
     // Draw line
     this.drawLockpickPath(this.pickEditingPoints);
 
-    if (!!this.lastPickEditPoint) {
-      const newPath = new Path2D();
-      newPath.moveTo(...positionToArray(toPixelPos(this.lastPickEditPoint)));
-      newPath.lineTo(...positionToArray(toPixelPos(this.isometricCorner())));
-      this.game.drawPath(newPath, {
-        stroke: COLORS.SCARLET,
-        strokeWidth: 3,
-        fill: undefined,
-      });
+    if (!this.mouseOutsideLockBounds) {
+      this.game.drawCircle(
+        ...positionToArray(toPixelPos(this.mouseCorner)),
+        4,
+        COLORS.RED,
+        true,
+      );
+      if (!!this.lastPickEditPoint) {
+        const newPath = new Path2D();
+        newPath.moveTo(...positionToArray(toPixelPos(this.lastPickEditPoint)));
+        newPath.lineTo(...positionToArray(toPixelPos(this.isometricCorner())));
+        this.game.drawPath(newPath, {
+          stroke: COLORS.SCARLET,
+          strokeWidth: 3,
+          fill: undefined,
+        });
+      }
+    } else {
+      if (!!this.lastPickEditPoint) {
+        // draw arrow down
+        const newPath = new Path2D();
+        const lastPoint = new Position(this.lastPickEditPoint.x, this.lastPickEditPoint.y);
+        const arrowTip = lastPoint.add(new Position(0, 3));
+        const arrowLeft = arrowTip.add(new Position(-0.5, -0.5));
+        const arrowRight = arrowTip.add(new Position(0.5, -0.5));
+
+        newPath.moveTo(...positionToArray(toPixelPos(lastPoint)));
+        newPath.lineTo(...positionToArray(toPixelPos(arrowTip)));
+        newPath.lineTo(...positionToArray(toPixelPos(arrowLeft)));
+        newPath.moveTo(...positionToArray(toPixelPos(arrowTip)));
+        newPath.lineTo(...positionToArray(toPixelPos(arrowRight)));
+        this.game.drawPath(newPath, {
+          stroke: COLORS.SCARLET,
+          strokeWidth: 3,
+          fill: undefined,
+        });
+      }
     }
   }
 
@@ -646,6 +667,14 @@ class Level {
       x: Math.round((this.game.mouse.x - LOCK_SIZE.left) / cellW) + 2,
       y: Math.round((this.game.mouse.y - LOCK_SIZE.top) / cellH) + 2,
     };
+  }
+
+  get mouseOutsideLockBounds() {
+    const cr = this.mouseCorner;
+    return (
+      !inside(0, this.mapGrid[0].length)(cr.x) ||
+      !inside(0, this.mapGrid.length)(cr.y)
+    );
   }
 
   get pickDisplacement() {

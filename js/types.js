@@ -94,3 +94,6 @@ const DirVec = {
 const VecToDir = Object.fromEntries(
   Object.entries(DirVec).map(([k, v]) => [strPosition(v.x, v.y), k]),
 );
+
+const clamp = (lo, hi) => (v) => Math.max(lo, Math.min(hi, v));
+const inside = (lo, hi) => (v) => lo <= v && v <= hi;
