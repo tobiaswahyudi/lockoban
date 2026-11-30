@@ -109,7 +109,12 @@ class Level {
     this.state.locks = parsedMap.locks;
     this.state.pushables = parsedMap.pushables;
 
-    this.bayerFog = new BayerFog(game, this.map, this.state.locks);
+    this.bayerFog = new BayerFog(
+      game,
+      this.map,
+      this.state.locks,
+      this.state.pushables,
+    );
 
     this.pickEditingPoints = [];
     this.lastPickEditPoint = undefined;
@@ -368,7 +373,7 @@ class Level {
       case "KeyZ": {
         this.animations.clear();
         this.popState();
-        this.bayerFog.recomputeAlphaMap(this.state.locks);
+        this.bayerFog.recomputeAlphaMap(this.state.locks, this.state.pushables);
         return true;
       }
       case "Space":
@@ -821,14 +826,15 @@ class Level {
     // At this point it's actually good
     if (lockToOpen) {
       this.state.locks = this.state.locks.filter((l) => l != lockToOpen);
-      this.bayerFog.recomputeAlphaMap(this.state.locks, true);
       this.animations.push(new FlyLockAnimation(lockToOpen));
     }
-
+    
     const dedupedPushables = [...new Set(affectedPushables)];
     dedupedPushables.forEach((p) => {
       p.displacement = p.displacement.add(DirVec[dir]);
     });
+    
+    this.bayerFog.recomputeAlphaMap(this.state.locks, this.state.pushables, true);
 
     const pushablesBelowLock = dedupedPushables.filter((p) => {
       return p.maxY + p.displacement.y > this.mapGrid.length;

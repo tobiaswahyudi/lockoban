@@ -28,6 +28,13 @@ class BayerFog {
         wallsAndLocks[r][c] = LOCK;
       });
     });
+    pushables.forEach((pble) => {
+      if (pble.hasMoved) return;
+
+      pble.cells.forEach((cell) => {
+        wallsAndLocks[cell.y][cell.x] = LOCK;
+      });
+    });
     // pushables.forEach((pble) => {
     //   pble.cells.forEach(([r, c]) => {
     //     wallsAndLocks[r][c] = LOCK;
@@ -137,8 +144,8 @@ class BayerFog {
     return alpha;
   }
 
-  recomputeAlphaMap(locks, shouldAnimate) {
-    const alpha = this.makeFreshMap(locks);
+  recomputeAlphaMap(locks, pushables, shouldAnimate) {
+    const alpha = this.makeFreshMap(locks, pushables);
     if (!shouldAnimate) {
       this.alphaMap = alpha;
       return;
@@ -146,8 +153,10 @@ class BayerFog {
     this.alphaMap.forEach((r, ridx) =>
       r.forEach((curVal, cidx) => {
         const newVal = alpha[ridx][cidx];
-        if(newVal != curVal) {
-          this.animations.push(new LerpAnimation(this.alphaMap[ridx], cidx, curVal, newVal, 24));
+        if (newVal != curVal) {
+          this.animations.push(
+            new LerpAnimation(this.alphaMap[ridx], cidx, curVal, newVal, 24),
+          );
         }
       }),
     );
@@ -159,7 +168,7 @@ class BayerFog {
     this.alphaMap.forEach((r, ridx) =>
       r.forEach((c, cidx) => {
         const pos = toPixelPos(new Position(cidx - 1, ridx - 1));
-        game.drawBayer(pos.x, pos.y, cellW, cellH, 1 - c);
+        game.drawBayer(pos.x, pos.y, cellW, cellH, 1 - c, true);
       }),
     );
   }

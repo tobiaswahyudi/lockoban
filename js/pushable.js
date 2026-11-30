@@ -37,6 +37,10 @@ class Pushable {
     this.maxY = maxY;
   }
 
+  get hasMoved() {
+    return this.displacement.x != 0 || this.displacement.y != 0;
+  }
+
   clone() {
     const c = new Pushable(this.relativeCells);
     c.displacement = this.displacement.clone();

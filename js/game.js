@@ -282,12 +282,14 @@ class Game {
     if (strokeWidth) this.ctx.strokeRect(x, y, width, height);
   }
 
-  drawBayer(x, y, width, height, transparency) {
+  drawBayer(x, y, width, height, transparency, isWhite = false) {
     const numSteps = 16;
     const alphaLevel = Math.round(transparency * numSteps);
     const bayerSize = 8;
 
-    const img = this.loadedImages.get(ASSETS.UI.BAYER);
+    const img = this.loadedImages.get(
+      isWhite ? ASSETS.UI.BAYER.WHITE : ASSETS.UI.BAYER.BLACK,
+    );
 
     this.ctx.drawImage(
       img,

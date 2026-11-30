@@ -12,12 +12,16 @@ const ASSETS = {
       DISABLED: "assets/ui/button-lp-disabled.png",
     },
     FILTER: "assets/ui/filter.png",
-    BAYER: "assets/ui/bayer.png",
+    BAYER: {
+      BLACK: "assets/ui/bayer.png",
+      // this is red, actually
+      WHITE: "assets/ui/bayer-w.png",
+    },
   },
   WIN: {
     BOTTOM: "assets/winscreen/win-bottom.png",
     TOP: "assets/winscreen/win-top.png",
-    FLARE: "assets/winscreen/win-flare.png"
+    FLARE: "assets/winscreen/win-flare.png",
   },
   KEYHOLE: "assets/ui/keyhole.png",
 };
