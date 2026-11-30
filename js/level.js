@@ -93,9 +93,6 @@ class Level {
 
     this.isEditingPick = false;
 
-    this.currentMouseDownEditing = {};
-    // this.isLevelEditorMode = false;
-
     this.states = [];
     this.animations = new AnimationManager(game);
 
@@ -478,15 +475,6 @@ class Level {
   }
 
   handleMouseUp() {
-    Object.keys(this.currentMouseDownEditing).forEach((k) => {
-      const [r, c] = k.split(",");
-      const ir = Number(r);
-      const ic = Number(c);
-      if (ir < 0 || ic < 0) return;
-      this.map[ir][ic] ^= true;
-    });
-    this.currentMouseDownEditing = {};
-
     // If editing lockpick; put line
     this.currentMouseDown = undefined;
   }
@@ -568,18 +556,14 @@ class Level {
   drawLockMap() {
     this.map.forEach((row, ridx) => {
       row.forEach((cell, cidx) => {
-        const isEditing =
-          this.currentMouseDownEditing[`${ridx},${cidx}`] ?? false;
-
-        // should be easy to get a bitwise operation here but wtv
-        const cellOn = isEditing ? !cell : cell;
-        if (cellOn) {
+        const cellLetter = this.mapGrid[ridx][cidx];
+        if (cell) {
           this.game.drawRect(
             ...positionToArray(toPixelPos(new Position(cidx, ridx))),
             cellW,
             cellH,
             {
-              fill: COLORS.BLACK,
+              fill: cellLetter == "%" ? COLORS.SLATE : COLORS.BLACK,
             },
           );
         } else {
@@ -643,7 +627,10 @@ class Level {
       if (!!this.lastPickEditPoint) {
         // draw arrow down
         const newPath = new Path2D();
-        const lastPoint = new Position(this.lastPickEditPoint.x, this.lastPickEditPoint.y);
+        const lastPoint = new Position(
+          this.lastPickEditPoint.x,
+          this.lastPickEditPoint.y,
+        );
         const arrowTip = lastPoint.add(new Position(0, 3));
         const arrowLeft = arrowTip.add(new Position(-0.5, -0.5));
         const arrowRight = arrowTip.add(new Position(0.5, -0.5));
