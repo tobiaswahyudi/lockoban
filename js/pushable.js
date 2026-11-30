@@ -20,6 +20,21 @@ class Pushable {
     this.relDirChecks = dirChecks;
 
     this.outlinePath = makeOutline(cells);
+
+    let minX = 1000;
+    let minY = 1000;
+    let maxX = -1;
+    let maxY = -1;
+
+    this.cells.forEach((p) => {
+      minX = Math.min(minX, p.x);
+      maxX = Math.max(maxX, p.x);
+      minY = Math.min(minY, p.y);
+      maxY = Math.max(maxY, p.y);
+    });
+
+    this.center = new Position(minX + maxX, minY + maxY).scale(0.5);
+    this.maxY = maxY;
   }
 
   clone() {
@@ -67,17 +82,13 @@ class Pushable {
   }
 
   render(game) {
-    this.cells.forEach((pt) => {
-      game.drawRect(...positionToArray(toPixelPos(pt)), cellW, cellH, {
-        fill: COLORS.RED,
-      });
-    });
-
     game.ctx.save();
-    game.ctx.translate(...positionToArray(this.displacement.clone().scale(cellW, cellH)));
+    game.ctx.translate(
+      ...positionToArray(this.displacement.clone().scale(cellW, cellH)),
+    );
     game.ctx.clip(this.outlinePath);
     game.drawPath(this.outlinePath, {
-      fill: undefined,
+      fill: COLORS.RED,
       stroke: COLORS.SCARLET,
       strokeWidth: 4,
     });

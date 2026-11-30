@@ -805,6 +805,17 @@ class Level {
       p.displacement = p.displacement.add(DirVec[dir]);
     });
 
+    const pushablesBelowLock = dedupedPushables.filter((p) => {
+      return p.maxY + p.displacement.y > this.mapGrid.length;
+    });
+
+    pushablesBelowLock.forEach((p) => {
+      this.animations.push(new FlyPushableAnimation(p));
+      this.state.pushables = this.state.pushables.filter((l) => l != p);
+    });
+
+    this.push
+
     return true;
   }
 
