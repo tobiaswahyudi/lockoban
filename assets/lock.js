@@ -16,10 +16,10 @@ const LOCK_LAYOUT = `
 ###.11...43333333333324...........##
 ###1111...333333333322cccccccccccc##
 ##11111...333333333222Cccc#ccccccc##
-###.......#22##222222aCcc#cccccccc##
-###.......#222222222aacc#ccccccccc##
-###.......#22222222aaac#ccccccccc###
-###########..22222aaaa#ccccccccc####
+###.......#22##222222aCcc##ccccccc##
+###.......#222222222aacc##cccccccc##
+###.......#22222222aaac##cccccccc###
+###########..22222aaaa##cccccccc####
 ###########...22222aaa#cccccccc#####
 ###########2...22222aaaaaaaaaaaaaa##
 ###########2222222222a#........#AA##
@@ -31,8 +31,8 @@ const LOCK_LAYOUT = `
 ##aaaaBbeecc2222222aaa#.....#.....##
 ##aaaaBbeEccc2222222a#............##
 ##aaaabbeEccc22222222#.....#......##
-##aaaabbeecccc2222222#.....#......##
-##aaaaeeeeccccc222222#11111#########
+##aaaabbeecccc2222222#11111#......##
+##aaaaeeeeccccc222222#.....#########
 ##AAaaeeeeeeeeeeeeeeeeeeeee#########
 `;
 
