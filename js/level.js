@@ -47,7 +47,7 @@ const cellH = LOCK_SIZE.height / LOCK_MAP_SIZE.height;
 
 const LOCK_BARS = {
   width: 128,
-  left: 64,
+  left: 48,
 };
 
 const FILTER_RATIO = 4;
