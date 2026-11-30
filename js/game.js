@@ -24,8 +24,11 @@ class Game {
       clicked: false,
     };
 
+    this.scene = "winscreen";
+
     // Initialize modules
     this.level = new Level(this);
+    this.winscreen = new WinScreen(this);
 
     this.assetsPreloaded = false;
     this.loadedImages = new Map();
@@ -78,6 +81,7 @@ class Game {
 
     window.addEventListener("mouseup", (e) => {
       this.mouse.clicked = false;
+      if (this.scene != "level") return false;
       this.level.handleMouseUp();
       e.preventDefault();
     });
@@ -120,10 +124,12 @@ class Game {
 
   // Handle key presses based on current scene
   handleKeyPress(keyCode) {
+    if (this.scene != "level") return false;
     return this.level.handleInput(keyCode);
   }
 
   handleMouseClick() {
+    if (this.scene != "level") return false;
     this.level.handleMouseClick();
   }
 
@@ -140,7 +146,11 @@ class Game {
     // this.ctx.font = "16px Courier New";
 
     // Render based on current scene
-    this.level.render();
+    if (this.scene == "level") {
+      this.level.render();
+      return;
+    }
+    this.winscreen.render();
   }
 
   async loadImage(src) {

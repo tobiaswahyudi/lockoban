@@ -3,17 +3,18 @@ class BayerFog {
    *
    * @param {boolean[][]} walls
    * @param {PLock[]} locks
+   * @param {Pushable[]} pushables
    */
-  constructor(game, walls, locks) {
+  constructor(game, walls, locks, pushables) {
     this.walls = walls;
 
     this.alphaMap = [];
 
     this.animations = new AnimationManager(game);
-    this.recomputeAlphaMap(locks);
+    this.recomputeAlphaMap(locks, pushables);
   }
 
-  makeFreshMap(locks) {
+  makeFreshMap(locks, pushables) {
     // put one cell around the perimeter
     const NONE = 0;
     const LOCK = 1;
@@ -27,6 +28,11 @@ class BayerFog {
         wallsAndLocks[r][c] = LOCK;
       });
     });
+    // pushables.forEach((pble) => {
+    //   pble.cells.forEach(([r, c]) => {
+    //     wallsAndLocks[r][c] = LOCK;
+    //   });
+    // });
 
     const mapWidth = this.walls[0].length;
     const mapWithOutside = [

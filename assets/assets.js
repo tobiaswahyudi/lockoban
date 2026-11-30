@@ -14,6 +14,11 @@ const ASSETS = {
     FILTER: "assets/ui/filter.png",
     BAYER: "assets/ui/bayer.png",
   },
+  WIN: {
+    BOTTOM: "assets/winscreen/win-bottom.png",
+    TOP: "assets/winscreen/win-top.png",
+    FLARE: "assets/winscreen/win-flare.png"
+  },
   KEYHOLE: "assets/ui/keyhole.png",
 };
 

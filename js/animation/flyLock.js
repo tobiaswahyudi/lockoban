@@ -25,9 +25,9 @@ class FlyLockAnimation extends GSAnimation {
 
       game.ctx.save();
       const displacement = toPixelPos(lock.center);
-      game.ctx.translate(displacement.x, displacement.y);
       //   first move back so lock is at zero
       game.ctx.translate(pos.x, pos.y);
+      game.ctx.translate(displacement.x, displacement.y);
       game.ctx.rotate(rotation);
       game.ctx.translate(-displacement.x, -displacement.y);
       rotation += omega;
