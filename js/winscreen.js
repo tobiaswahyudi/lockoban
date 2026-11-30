@@ -4,7 +4,7 @@ class WinScreen {
     this.game = game;
 
     this.transparency = { v: 0 };
-    this.animations.push(new LerpAnimation(this.transparency, "v", 0, 1, 30));
+    this.animations.push(new LerpAnimation(this.transparency, "v", 0, 1, 45));
   }
 
   render() {

@@ -242,6 +242,8 @@ class Level {
       this.cancelDrawButton,
       this.connectHandleButton,
     ];
+
+    this.transparency = { v: 1 };
   }
 
   get state() {
@@ -806,6 +808,16 @@ class Level {
     return true;
   }
 
+  transitionToWinScreen() {
+    this.animations.push(
+      new LerpAnimation(this.transparency, "v", 1, 0, 45, {
+        callback: () => {
+          this.game.scene = "winscreen";
+        },
+      }),
+    );
+  }
+
   // HELPER for collision checking
   drawPickVicinity(displacement) {
     if (!DEBUG_DRAW_VICINITY) return;
@@ -872,5 +884,13 @@ class Level {
 
     this.drawPickEditOverlay();
     this.animations.tick();
+
+    // Duplicated code whatev
+    const bayerSize = 16;
+    for (let x = 0; x < width; x += bayerSize) {
+      for (let y = 0; y < height; y += bayerSize) {
+        this.game.drawBayer(x, y, bayerSize, bayerSize, this.transparency.v);
+      }
+    }
   }
 }

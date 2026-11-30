@@ -24,7 +24,7 @@ class Game {
       clicked: false,
     };
 
-    this.scene = "winscreen";
+    this.scene = "level";
 
     // Initialize modules
     this.level = new Level(this);
