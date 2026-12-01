@@ -105,6 +105,28 @@ class Pushable {
       });
     }
     game.ctx.clip(this.outlinePath);
+    if (this.number == 9) {
+      const arrow = new Path2D();
+      const arrowWidth = 0.27;
+
+      const head = new Position(11.7, 2.5);
+      const tail = new Position(9.5, 2.5);
+
+      const arrowUp = head.add(new Position(-arrowWidth, -arrowWidth));
+      const arrowDown = head.add(new Position(-arrowWidth, arrowWidth));
+
+      arrow.moveTo(...positionToArray(toPixelPos(tail)));
+      arrow.lineTo(...positionToArray(toPixelPos(head)));
+      arrow.lineTo(...positionToArray(toPixelPos(arrowUp)));
+      arrow.moveTo(...positionToArray(toPixelPos(head)));
+      arrow.lineTo(...positionToArray(toPixelPos(arrowDown)));
+
+      game.drawPath(arrow, {
+        fill: undefined,
+        stroke: COLORS.SCARLET,
+        strokeWidth: 2,
+      });
+    }
     game.drawPath(this.outlinePath, {
       fill: undefined,
       stroke: COLORS.SCARLET,
