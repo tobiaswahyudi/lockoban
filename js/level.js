@@ -246,6 +246,18 @@ class Level {
     ];
 
     this.transparency = { v: 1 };
+
+    this.moveableBarTranslate = { y: 0 };
+
+    this.moveableLockBar = new Path2D();
+    this.moveableLockBar.moveTo(0, 0);
+    this.moveableLockBar.lineTo(128, 0);
+    this.moveableLockBar.lineTo(128, 64);
+    this.moveableLockBar.lineTo(64, 64);
+    this.moveableLockBar.lineTo(64, 80);
+    this.moveableLockBar.lineTo(128, 80);
+    this.moveableLockBar.lineTo(128, 112);
+    this.moveableLockBar.lineTo(0, 112);
   }
 
   get state() {
@@ -495,15 +507,15 @@ class Level {
   }
 
   drawLockWalls() {
-    this.game.drawRect(
-      LOCK_POS.left + LOCK_BARS.left,
-      0,
-      LOCK_BARS.width,
-      LOCK_POS.top,
-      {
-        fill: COLORS.SLATE,
-      },
-    );
+    // this.game.drawRect(
+    //   LOCK_POS.left + LOCK_BARS.left,
+    //   0,
+    //   LOCK_BARS.width,
+    //   LOCK_POS.top,
+    //   {
+    //     fill: COLORS.SLATE,
+    //   },
+    // );
 
     this.game.drawRect(
       LOCK_POS.left + LOCK_POS.width - LOCK_BARS.left - LOCK_BARS.width,
@@ -568,7 +580,7 @@ class Level {
             cellW,
             cellH,
             {
-              fill: cellLetter == "%" ? COLORS.SLATE : COLORS.BLACK,
+              fill: cellLetter == "%" ? undefined : COLORS.BLACK,
             },
           );
         } else {
@@ -828,20 +840,24 @@ class Level {
       this.state.locks = this.state.locks.filter((l) => l != lockToOpen);
       this.animations.push(new FlyLockAnimation(lockToOpen));
     }
-    
+
     const dedupedPushables = [...new Set(affectedPushables)];
     dedupedPushables.forEach((p) => {
       p.displacement = p.displacement.add(DirVec[dir]);
     });
-    
-    this.bayerFog.recomputeAlphaMap(this.state.locks, this.state.pushables, true);
+
+    this.bayerFog.recomputeAlphaMap(
+      this.state.locks,
+      this.state.pushables,
+      true,
+    );
 
     const pushablesBelowLock = dedupedPushables.filter((p) => {
       return p.maxY + p.displacement.y > this.mapGrid.length;
     });
 
-    const winCon = this.state.pushables.find(p => p.number == 9);
-    if(winCon.displacement.x == 4) {
+    const winCon = this.state.pushables.find((p) => p.number == 9);
+    if (winCon.displacement.x == 4) {
       this.transitionToWinScreen();
     }
 
@@ -856,13 +872,17 @@ class Level {
   }
 
   transitionToWinScreen() {
-    this.animations.push(
-      new LerpAnimation(this.transparency, "v", 1, 0, 45, {
-        callback: () => {
-          this.game.scene = "winscreen";
-        },
-      }),
-    );
+    this.animations.push(new LerpAnimation(this.moveableBarTranslate, "y", 0, -112, 90, {
+      callback: () => {
+        this.animations.push(
+          new LerpAnimation(this.transparency, "v", 1, 0, 45, {
+            callback: () => {
+              this.game.scene = "winscreen";
+            },
+          }),
+        );
+      },
+    }));
   }
 
   // HELPER for collision checking
@@ -916,6 +936,13 @@ class Level {
 
     this.state.locks.forEach((l) => l.render(this.game));
     this.state.pushables.forEach((l) => l.render(this.game));
+    // draw thingy
+    this.game.ctx.save();
+    this.game.ctx.translate(16 + LOCK_SIZE.left, this.moveableBarTranslate.y);
+    this.game.drawPath(this.moveableLockBar, {
+      fill: COLORS.SLATE,
+    });
+    this.game.ctx.restore();
 
     this.drawLockpickPath(this.state.pickPoints, displacement);
     this.drawPickVicinity(displacement);
