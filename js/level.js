@@ -364,7 +364,6 @@ class Level {
 
   handleInput(keyCode) {
     if (this.hasWon) return false;
-    if (this.isEditingPick) return false;
 
     let intentMoveDir;
     switch (keyCode) {
@@ -389,18 +388,30 @@ class Level {
         break;
       }
       case "KeyZ": {
-        this.animations.clear();
-        this.popState();
-        this.bayerFog.recomputeAlphaMap(this.state.locks, this.state.pushables);
+        if (this.isEditingPick) {
+          // remove last point
+          this.pickEditingPoints.pop();
+          this.lastPickEditPoint = this.pickEditingPoints[this.pickEditingPoints.length - 1];
+          this.finishDrawButton.disabled = true;
+        } else {
+          this.animations.clear();
+          this.popState();
+          this.bayerFog.recomputeAlphaMap(
+            this.state.locks,
+            this.state.pushables,
+          );
+        }
         return true;
       }
       case "Space":
       case "KeyR":
       case "Escape":
       default:
+        console.log(`${keyCode} pressed; no handler`);
         return false;
     }
 
+    if (this.isEditingPick) return false;
     this.cloneState();
 
     const displacement = this.pickDisplacement;
@@ -670,6 +681,11 @@ class Level {
         font: "600 24px Daruma",
         lineSpacing: 30,
       });
+      this.game.drawText(["press Z if you","make a mistake"], 320, 530, {
+        color: COLORS.BLACK,
+        font: "600 24px Daruma",
+        lineSpacing: 30,
+      });
     } else {
       this.game.drawText(
         [
@@ -687,6 +703,11 @@ class Level {
           lineSpacing: 30,
         },
       );
+      this.game.drawText(["Z to undo"], 320, 530, {
+        color: COLORS.BLACK,
+        font: "600 24px Daruma",
+        lineSpacing: 30,
+      });
     }
 
     if (!this.mouseOutsideLockBounds) {
