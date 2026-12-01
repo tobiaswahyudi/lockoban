@@ -5,12 +5,15 @@ class Pushable {
     // Which cell is the pickable
     this.displacement = new Position(0, 0);
     // pushable number 9 is the wincon
+    // pushables 2 and 3 are key pieces
     this.number = number;
 
     const cellMap = {};
     const cellPos = cells.map(([r, c]) => new Position(c, r));
     cellPos.forEach((p) => (cellMap[p.toString()] = true));
     const checkCell = (p) => cellMap[p.toString()];
+
+    this.relCellPos = cellPos;
 
     const dirChecks = {};
     NEWS.forEach((dir) => {
@@ -93,9 +96,17 @@ class Pushable {
     game.ctx.translate(
       ...positionToArray(this.displacement.clone().scale(cellW, cellH)),
     );
-    game.ctx.clip(this.outlinePath);
     game.drawPath(this.outlinePath, {
       fill: COLORS.RED,
+    });
+    if (this.number == 2 || this.number == 3) {
+      this.relCellPos.forEach((pt) => {
+        game.drawBayer(...positionToArray(toPixelPos(pt)), cellW, cellH, 0.9);
+      });
+    }
+    game.ctx.clip(this.outlinePath);
+    game.drawPath(this.outlinePath, {
+      fill: undefined,
       stroke: COLORS.SCARLET,
       strokeWidth: 4,
     });
