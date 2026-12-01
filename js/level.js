@@ -615,6 +615,17 @@ class Level {
     // Draw line
     this.drawLockpickPath(this.pickEditingPoints);
 
+    this.game.drawText(
+      ["1. draw inside lock","    (start from the end","    of new lockpick)", "2. connect to handle", "3. click done"],
+      8,
+      140,
+      {
+        color: COLORS.BLACK,
+        font: "600 26px Daruma",
+        lineSpacing: 30,
+      },
+    );
+
     if (!this.mouseOutsideLockBounds) {
       this.game.drawCircle(
         ...positionToArray(toPixelPos(this.mouseCorner)),
