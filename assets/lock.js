@@ -6,8 +6,8 @@ const LOCK_MAP_SIZE = {
 const LOCK_LAYOUT = `
 ####################################
 ####################################
-##.%%%%66666.....###dd............##
-##.%%%%%%%%6.....###dd............##
+##.%%%%99999.....###dd............##
+##.%%%%%%%%9.....###dd............##
 ##.%%%%%%%%..#######dd.55555555555##
 ##.%%%%%%%%..#######dd.5...5.5...5##
 ##dddddddddddddddddddd............##
@@ -67,7 +67,7 @@ const parseMap = () => {
         lockKeyholes.push([ridx, cidx]);
       }
       if (isNumber(c)) {
-        pushableCells.push([ridx, cidx]);
+        pushableCells.push([ridx, cidx, Number(c)]);
       }
     }),
   );
@@ -114,17 +114,11 @@ const parseMap = () => {
     dfsSource(lowLetter, r, c);
 
     // direction = keyhole minus first cell;
-    const khVec = new Position(c, r);
-    const [fr, fc] = curDfsCells[0];
-    const firstCellVec = new Position(fc, fr);
-
-    const pushDir = VecToDir[strPosition(firstCellVec.add(khVec.negate()))];
-
     locks.push(new PLock([kh, [lr, lc]], curDfsCells));
   });
 
   pushableCells.forEach((oc) => {
-    const [r, c] = oc;
+    const [r, c, number] = oc;
     // absorbed in other stuff
     const char = mapGrid[r][c];
     if (mapVis[r][c]) return;
@@ -133,7 +127,7 @@ const parseMap = () => {
 
     dfsSource(char, r, c);
 
-    pushables.push(new Pushable(curDfsCells));
+    pushables.push(new Pushable(curDfsCells, number));
   });
 
   return {

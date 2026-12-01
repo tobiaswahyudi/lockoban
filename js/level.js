@@ -840,6 +840,11 @@ class Level {
       return p.maxY + p.displacement.y > this.mapGrid.length;
     });
 
+    const winCon = this.state.pushables.find(p => p.number == 9);
+    if(winCon.displacement.x == 4) {
+      this.transitionToWinScreen();
+    }
+
     pushablesBelowLock.forEach((p) => {
       this.animations.push(new FlyPushableAnimation(p));
       this.state.pushables = this.state.pushables.filter((l) => l != p);

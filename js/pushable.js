@@ -1,8 +1,10 @@
 class Pushable {
-  constructor(cells = []) {
+  constructor(cells = [], number) {
     this.relativeCells = cells;
     // Which cell is the pickable
     this.displacement = new Position(0, 0);
+    // pushable number 9 is the wincon
+    this.number = number;
 
     const cellMap = {};
     const cellPos = cells.map(([r, c]) => new Position(c, r));
@@ -42,7 +44,7 @@ class Pushable {
   }
 
   clone() {
-    const c = new Pushable(this.relativeCells);
+    const c = new Pushable(this.relativeCells, this.number);
     c.displacement = this.displacement.clone();
     return c;
   }
