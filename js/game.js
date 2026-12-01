@@ -86,6 +86,11 @@ class Game {
       e.preventDefault();
     });
 
+    // move focus to iframe when itch game loads
+    window.addEventListener("load", () => {
+      window.focus();
+    });
+
     // Prevent context menu
     // this.canvas.addEventListener("contextmenu", (e) => {
     //   this.level.startLevelEditorMode();
