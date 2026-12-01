@@ -391,7 +391,8 @@ class Level {
         if (this.isEditingPick) {
           // remove last point
           this.pickEditingPoints.pop();
-          this.lastPickEditPoint = this.pickEditingPoints[this.pickEditingPoints.length - 1];
+          this.lastPickEditPoint =
+            this.pickEditingPoints[this.pickEditingPoints.length - 1];
           this.finishDrawButton.disabled = true;
         } else {
           this.animations.clear();
@@ -681,7 +682,7 @@ class Level {
         font: "600 24px Daruma",
         lineSpacing: 30,
       });
-      this.game.drawText(["press Z if you","make a mistake"], 320, 530, {
+      this.game.drawText(["press Z if you", "make a mistake"], 320, 530, {
         color: COLORS.BLACK,
         font: "600 24px Daruma",
         lineSpacing: 30,
@@ -841,8 +842,8 @@ class Level {
     let lockToOpen = undefined;
 
     const checkPushableCanMove = (pap) => {
-      if (checkedPushables[pap]) return true;
-      checkedPushables[pap] = true;
+      if (checkedPushables[pap.id]) return true;
+      checkedPushables[pap.id] = true;
 
       const dirChecks = pap.dirChecks[dir];
       const anyCellBlocked = dirChecks.some(
@@ -913,7 +914,8 @@ class Level {
 
     while (pushablesToCheck.length) {
       const [curPushable] = pushablesToCheck.splice(0, 1);
-      if (!checkPushableCanMove(curPushable)) return false;
+      const canMove = checkPushableCanMove(curPushable);
+      if (!canMove) return false;
     }
 
     // At this point it's actually good

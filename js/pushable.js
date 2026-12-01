@@ -1,5 +1,6 @@
 class Pushable {
   constructor(cells = [], number) {
+    this.id = Math.random().toString(16).substr(2, 6);
     this.relativeCells = cells;
     // Which cell is the pickable
     this.displacement = new Position(0, 0);
