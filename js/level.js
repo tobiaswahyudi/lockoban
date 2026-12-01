@@ -66,6 +66,17 @@ const lockLowerMiddle = new Position(
   Math.floor(LOCK_MAP_SIZE.height) + 3,
 );
 
+const drawArrow = (path, tail, head, arrowWidth) => {
+  const arrowLeft = head.add(new Position(-arrowWidth, -arrowWidth));
+  const arrowRight = head.add(new Position(arrowWidth, -arrowWidth));
+
+  path.moveTo(...positionToArray(toPixelPos(tail)));
+  path.lineTo(...positionToArray(toPixelPos(head)));
+  path.lineTo(...positionToArray(toPixelPos(arrowLeft)));
+  path.moveTo(...positionToArray(toPixelPos(head)));
+  path.lineTo(...positionToArray(toPixelPos(arrowRight)));
+};
+
 class LevelState {
   constructor() {
     this.pickPoints = [];
@@ -73,6 +84,7 @@ class LevelState {
     this.currentPickPosition = lockLowerMiddle.clone();
     this.locks = [];
     this.pushables = [];
+    this.firstDraw = true;
   }
 
   clone() {
@@ -82,6 +94,7 @@ class LevelState {
     c.currentPickPosition = this.currentPickPosition.clone();
     c.locks = this.locks.map((x) => x.clone());
     c.pushables = this.pushables.map((x) => x.clone());
+    c.firstDraw = this.firstDraw;
 
     return c;
   }
@@ -149,6 +162,7 @@ class Level {
         handler: () => {
           this.isEditingPick = false;
           this.cloneState();
+          this.state.firstDraw = false;
 
           this.state.pickPoints = this.pickEditingPoints.map(
             (p) => new Position(p.x, p.y),
@@ -615,16 +629,65 @@ class Level {
     // Draw line
     this.drawLockpickPath(this.pickEditingPoints);
 
-    this.game.drawText(
-      ["1. draw inside lock","    (start from the end","    of new lockpick)", "2. connect to handle", "3. click done"],
-      8,
-      140,
-      {
+    if (this.state.firstDraw) {
+      const newPath = new Path2D();
+
+      const hint1 = new Position(6, 25);
+      const hint2 = new Position(4, 25);
+      const hint3 = new Position(18, 32);
+      const hint4 = new Position(-14, 16);
+
+      drawArrow(newPath, hint1.add(new Position(0.5, -7)), hint1, 0.3);
+      drawArrow(newPath, hint2.add(new Position(-0.5, -3)), hint2, 0.3);
+      drawArrow(newPath, hint3.add(new Position(0.5, -6)), hint3, 0.3);
+      drawArrow(newPath, hint4.add(new Position(0, -3)), hint4, 0.3);
+      this.game.drawPath(newPath, {
+        stroke: COLORS.BLACK,
+        strokeWidth: 3,
+        fill: undefined,
+      });
+
+      this.game.drawText(["MINI TUTORIAL", "1. click here"], 440, 258, {
         color: COLORS.BLACK,
-        font: "600 26px Daruma",
+        font: "600 24px Daruma",
         lineSpacing: 30,
-      },
-    );
+      });
+
+      this.game.drawText(["2. then click here"], 260, 358, {
+        color: COLORS.BLACK,
+        font: "600 24px Daruma",
+        lineSpacing: 30,
+      });
+
+      this.game.drawText(["3. Click connect to handle"], 580, 380, {
+        color: COLORS.BLACK,
+        font: "600 24px Daruma",
+        lineSpacing: 30,
+      });
+
+      this.game.drawText(["4. Click done"], 80, 200, {
+        color: COLORS.BLACK,
+        font: "600 24px Daruma",
+        lineSpacing: 30,
+      });
+    } else {
+      this.game.drawText(
+        [
+          "1. draw inside lock",
+          "    (start from the end",
+          "    of new lockpick)",
+          "2. connect to handle",
+          "3. click done",
+        ],
+        8,
+        140,
+        {
+          color: COLORS.BLACK,
+          font: "600 26px Daruma",
+          lineSpacing: 30,
+        },
+      );
+    }
 
     if (!this.mouseOutsideLockBounds) {
       this.game.drawCircle(
@@ -652,14 +715,8 @@ class Level {
           this.lastPickEditPoint.y,
         );
         const arrowTip = lastPoint.add(new Position(0, 3));
-        const arrowLeft = arrowTip.add(new Position(-0.5, -0.5));
-        const arrowRight = arrowTip.add(new Position(0.5, -0.5));
 
-        newPath.moveTo(...positionToArray(toPixelPos(lastPoint)));
-        newPath.lineTo(...positionToArray(toPixelPos(arrowTip)));
-        newPath.lineTo(...positionToArray(toPixelPos(arrowLeft)));
-        newPath.moveTo(...positionToArray(toPixelPos(arrowTip)));
-        newPath.lineTo(...positionToArray(toPixelPos(arrowRight)));
+        drawArrow(newPath, lastPoint, arrowTip, 0.5);
         this.game.drawPath(newPath, {
           stroke: COLORS.SCARLET,
           strokeWidth: 3,
