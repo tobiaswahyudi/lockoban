@@ -258,6 +258,8 @@ class Level {
     this.moveableLockBar.lineTo(128, 80);
     this.moveableLockBar.lineTo(128, 112);
     this.moveableLockBar.lineTo(0, 112);
+
+    this.hasWon = false;
   }
 
   get state() {
@@ -358,6 +360,7 @@ class Level {
   }
 
   handleInput(keyCode) {
+    if(this.hasWon) return false;
     if (this.isEditingPick) return false;
 
     let intentMoveDir;
@@ -872,6 +875,7 @@ class Level {
   }
 
   transitionToWinScreen() {
+    this.hasWon = true;
     this.animations.push(new LerpAnimation(this.moveableBarTranslate, "y", 0, -112, 90, {
       callback: () => {
         this.animations.push(
