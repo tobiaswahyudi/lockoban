@@ -163,26 +163,15 @@ class Level {
           // Find the lock's highest point = lowest y
           // and find the lock's horizontal span
           let lowestY = 1000;
-          let minX = 1000;
-          let maxX = -10;
 
           this.pickEditingPoints.forEach((pt) => {
             lowestY = Math.min(lowestY, pt.y);
-            minX = Math.min(minX, pt.x);
-            maxX = Math.max(maxX, pt.x);
           });
 
-          const midX = Math.round((minX + maxX) / 2);
-
-          const topMid = new Position(midX, lowestY);
-
-          // topMid needs to be at lockLowerMiddle.
-          // and topMid is in the same space as lockpickEnd
-          // and displacement controls lockpickEnd
-
-          this.state.currentPickPosition = lockLowerMiddle
-            .add(this.pickEditingPoints[0])
-            .add(topMid.negate());
+          this.state.currentPickPosition = new Position(
+            this.pickEditingPoints[0].x,
+            lockLowerMiddle.y + this.pickEditingPoints[0].y - lowestY,
+          );
         },
         spriteOffset: {
           x: -12,
@@ -360,7 +349,7 @@ class Level {
   }
 
   handleInput(keyCode) {
-    if(this.hasWon) return false;
+    if (this.hasWon) return false;
     if (this.isEditingPick) return false;
 
     let intentMoveDir;
@@ -876,17 +865,19 @@ class Level {
 
   transitionToWinScreen() {
     this.hasWon = true;
-    this.animations.push(new LerpAnimation(this.moveableBarTranslate, "y", 0, -112, 90, {
-      callback: () => {
-        this.animations.push(
-          new LerpAnimation(this.transparency, "v", 1, 0, 45, {
-            callback: () => {
-              this.game.scene = "winscreen";
-            },
-          }),
-        );
-      },
-    }));
+    this.animations.push(
+      new LerpAnimation(this.moveableBarTranslate, "y", 0, -112, 90, {
+        callback: () => {
+          this.animations.push(
+            new LerpAnimation(this.transparency, "v", 1, 0, 45, {
+              callback: () => {
+                this.game.scene = "winscreen";
+              },
+            }),
+          );
+        },
+      }),
+    );
   }
 
   // HELPER for collision checking
